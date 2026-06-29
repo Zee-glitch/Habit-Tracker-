@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OMNI">
+<meta name="description" content="Lifetime OMNI-SYSTEM — Personal Operating System">
+<title>LIFETIME OMNI-SYSTEM</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0a;--bg1:#111111;--bg2:#1a1a1a;--bg3:#222222;
+  --border:#2a2a2a;--border2:#333333;
+  --t1:#e8e8e8;--t2:#a0a0a0;--t3:#666666;
+  --em:#10b981;--em2:#059669;--em3:#065f46;
+  --yellow:#eab308;--red:#ef4444;
+  --radius:6px;--font:'Courier New',Courier,monospace;
+}
+body{background:var(--bg);color:var(--t1);font-family:var(--font);font-size:13px;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--em3);border-radius:2px}
+.container{max-width:1200px;margin:0 auto;padding:12px 16px}
+
+/* ── INSTALL BANNER ── */
+.install-banner{display:none;background:linear-gradient(135deg,#0d2b1f,#0a0a0a);border:1px solid var(--em3);border-radius:8px;margin:10px 16px;padding:14px 16px;position:relative}
+.install-banner.visible{display:block}
+.ib-title{font-size:10px;letter-spacing:.2em;color:var(--em);text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.ib-steps{font-size:11px;color:var(--t2);line-height:1.9}
+.ib-steps b{color:var(--em)}
+.ib-close{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px}
+.ib-close:hover{color:var(--t1)}
+.ib-install-btn{display:none;margin-top:10px;background:var(--em);color:#000;border:none;padding:9px 18px;border-radius:var(--radius);cursor:pointer;font-family:var(--font);font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;width:100%;transition:background .15s}
+.ib-install-btn.visible{display:block}
+.ib-install-btn:hover{background:var(--em2)}
+
+/* ── HEADER ── */
+.header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg1);position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:10px}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--em);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+.sys-title{font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--em);text-transform:uppercase}
+.header-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{background:var(--bg2);border:1px solid var(--border2);color:var(--t2);width:32px;height:32px;border-radius:var(--radius);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.icon-btn:hover{background:var(--em3);border-color:var(--em);color:var(--em)}
+.nav-controls{display:flex;align-items:center;gap:6px}
+.nav-btn{background:var(--bg2);border:1px solid var(--border2);color:var(--t2);padding:5px 10px;border-radius:var(--radius);cursor:pointer;font-family:var(--font);font-size:11px;letter-spacing:.05em;transition:all .15s;white-space:nowrap}
+.nav-btn:hover:not(:disabled){background:var(--em3);border-color:var(--em);color:var(--em)}
+.nav-btn:disabled{opacity:.25;cursor:not-allowed}
+.date-display{font-size:10px;color:var(--em);letter-spacing:.06em;text-align:center;min-width:100px}
+.date-today{color:var(--em);font-size:8px;display:block;letter-spacing:.1em}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+@media(min-width:600px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+.kpi-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.kpi-label{font-size:8px;color:var(--t3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:6px}
+.kpi-val{font-size:22px;font-weight:900;color:var(--em);letter-spacing:.05em}
+.kpi-unit{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* ── CHART ── */
+.chart-wrap{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:12px}
+.section-label{font-size:9px;color:var(--t3);letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.chart-inner{display:flex;align-items:flex-end;gap:4px;height:80px}
+.chart-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;padding-bottom:2px}
+.chart-bar-wrap:hover .chart-bar{filter:brightness(1.2)}
+.chart-bar{width:100%;border-radius:3px 3px 0 0;transition:all .15s;min-height:3px}
+.chart-bar.selected{outline:2px solid #fff;outline-offset:1px}
+.chart-bar-label{font-size:8px;color:var(--t3);white-space:nowrap;text-align:center}
+.chart-bar-val{font-size:8px;color:var(--t3);text-align:center}
+
+/* ── WORKSPACE ── */
+.workspace{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.workspace{grid-template-columns:1fr 1fr 280px}}
+.panel{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.panel-title{font-size:9px;letter-spacing:.2em;color:var(--em);text-transform:uppercase;font-weight:700}
+.panel-badge{background:var(--em3);color:var(--em);font-size:9px;padding:2px 7px;border-radius:10px;letter-spacing:.05em}
+.add-btn{background:none;border:1px solid var(--border2);color:var(--em);width:22px;height:22px;border-radius:4px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;line-height:1}
+.add-btn:hover{background:var(--em3);border-color:var(--em)}
+.progress-bar{height:2px;background:var(--border);margin:0 14px 0;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .4s ease;background:var(--em)}
+
+/* ── HABITS ── */
+.habit-list{padding:2px 0}
+.habit-row{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border)}
+.habit-row:last-child{border-bottom:none}
+.habit-row:hover,.habit-row:active{background:rgba(16,185,129,.06)}
+.habit-check{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.habit-check.done{background:var(--em);border-color:var(--em)}
+.habit-check.done::after{content:'✓';color:#000;font-size:10px;font-weight:900;line-height:1}
+.habit-text{font-size:12px;color:var(--t2);letter-spacing:.02em;flex:1}
+.habit-row.done .habit-text{color:var(--em);text-decoration:line-through;text-decoration-color:var(--em3)}
+.del-row-btn{background:none;border:none;color:var(--t3);cursor:pointer;font-size:11px;padding:3px 5px;border-radius:3px;transition:all .15s;flex-shrink:0;opacity:0}
+.habit-row:hover .del-row-btn,.habit-row:active .del-row-btn{opacity:1}
+.del-row-btn:hover{color:var(--red);background:rgba(239,68,68,.12)}
+
+/* ── TASKS ── */
+.task-list{max-height:380px;overflow-y:auto;padding:2px 0}
+.task-row{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border)}
+.task-row:last-child{border-bottom:none}
+.task-row:hover,.task-row:active{background:rgba(16,185,129,.06)}
+.task-num{font-size:9px;color:var(--t3);min-width:18px;text-align:right;flex-shrink:0}
+.task-check{width:14px;height:14px;border:1.5px solid var(--border2);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-check.done{background:var(--em);border-color:var(--em)}
+.task-check.done::after{content:'✓';color:#000;font-size:9px;font-weight:900;line-height:1}
+.task-text{font-size:11px;color:var(--t2);flex:1;line-height:1.35}
+.task-row.done .task-text{color:var(--t3);text-decoration:line-through}
+
+/* ── SIDEBAR ── */
+.sidebar-panel{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.sidebar-panel:last-child{margin-bottom:0}
+.directive-item{border-left:3px solid var(--em3);padding:8px 12px;margin:8px;background:var(--bg2);border-radius:0 4px 4px 0;font-size:10px;color:var(--t2);line-height:1.55;letter-spacing:.02em}
+.pipeline-card{margin:8px;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:10px 12px}
+.pipeline-title{font-size:9px;color:var(--em);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.pipeline-text{font-size:10px;color:var(--t2);line-height:1.4}
+.score-display{display:flex;align-items:center;justify-content:center;padding:16px}
+.score-ring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;letter-spacing:.03em;border:3px solid var(--em3);color:var(--em);flex-direction:column;transition:border-color .3s,color .3s}
+.score-ring-sub{font-size:8px;color:var(--t3);letter-spacing:.1em;margin-top:2px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--bg1);border:1px solid var(--border2);border-radius:10px;width:100%;max-width:360px}
+.modal-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:11px;letter-spacing:.15em;color:var(--em);text-transform:uppercase;font-weight:700}
+.modal-close{background:none;border:none;color:var(--t3);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:4px}
+.modal-close:hover{color:var(--t1);background:var(--bg2)}
+.modal-body{padding:16px}
+.modal-input{width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--t1);padding:11px 12px;border-radius:var(--radius);font-family:var(--font);font-size:12px;letter-spacing:.03em;outline:none;transition:border-color .15s}
+.modal-input:focus{border-color:var(--em)}
+.modal-actions{display:flex;gap:8px;margin-top:12px}
+.btn-primary{background:var(--em);color:#000;border:none;padding:10px 16px;border-radius:var(--radius);cursor:pointer;font-family:var(--font);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;flex:1;transition:background .15s}
+.btn-primary:hover{background:var(--em2)}
+.btn-cancel{background:var(--bg2);color:var(--t2);border:1px solid var(--border2);padding:10px 16px;border-radius:var(--radius);cursor:pointer;font-family:var(--font);font-size:11px;letter-spacing:.05em;flex:1;transition:all .15s}
+.btn-cancel:hover{border-color:var(--t3);color:var(--t1)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--em);color:#000;padding:9px 20px;border-radius:20px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;z-index:2000;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(16,185,129,.4)}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ── INSTALL GUIDE BANNER ── -->
+<div class="install-banner" id="installBanner">
+  <button class="ib-close" onclick="document.getElementById('installBanner').classList.remove('visible')">✕</button>
+  <div class="ib-title">■ Install as Android App</div>
+  <div class="ib-steps" id="installSteps"></div>
+  <button class="ib-install-btn" id="installNativeBtn" onclick="triggerInstall()">⬇ Install App Now</button>
+</div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-left">
+    <div class="pulse-dot"></div>
+    <div class="sys-title">OMNI-SYSTEM</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">◀</button>
+      <div>
+        <div class="date-display" id="dateDisplay">—</div>
+        <div class="date-today" id="todayLabel"></div>
+      </div>
+      <button class="nav-btn" id="nextBtn" onclick="navigate(1)">▶</button>
+    </div>
+    <button class="icon-btn" onclick="toggleInstallGuide()" title="Install as app" id="installIconBtn">⬇</button>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="container">
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Lifetime Avg</div>
+      <div class="kpi-val" id="kpiAvg">0%</div>
+      <div class="kpi-unit">all days</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Streak ≥70%</div>
+      <div class="kpi-val" id="kpiStreak">0</div>
+      <div class="kpi-unit">days</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Logs</div>
+      <div class="kpi-val" id="kpiLogs">0</div>
+      <div class="kpi-unit">days tracked</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Day Score</div>
+      <div class="kpi-val" id="kpiScore">0%</div>
+      <div class="kpi-unit">selected day</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-wrap">
+    <div class="section-label">
+      <span>▓ 10-DAY PERFORMANCE</span>
+      <span id="chartRange" style="color:var(--t3);font-size:8px"></span>
+    </div>
+    <div class="chart-inner" id="chartInner"></div>
+  </div>
+
+  <!-- Workspace -->
+  <div class="workspace">
+
+    <!-- Habits -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">■ Habit Vectors</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="panel-badge" id="habitBadge">0/0</span>
+          <button class="add-btn" onclick="openModal('habit')" title="Add habit">+</button>
+        </div>
+      </div>
+      <div class="progress-bar" style="margin-top:6px;margin-bottom:4px"><div class="progress-fill" id="habitProgress" style="width:0%"></div></div>
+      <div class="habit-list" id="habitList"></div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">■ Daily Task Protocol</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="panel-badge" id="taskBadge">0/0</span>
+          <button class="add-btn" onclick="openModal('task')" title="Add task">+</button>
+        </div>
+      </div>
+      <div class="progress-bar" style="margin-top:6px;margin-bottom:4px"><div class="progress-fill" id="taskProgress" style="width:0%"></div></div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="sidebar-panel" style="margin-bottom:12px">
+        <div class="panel-header"><span class="panel-title">■ Day Score</span></div>
+        <div class="score-display">
+          <div class="score-ring" id="scoreRing">
+            <span id="scoreNum">0%</span>
+            <span class="score-ring-sub">SCORE</span>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-panel" style="margin-bottom:12px">
+        <div class="panel-header"><span class="panel-title">■ Pipeline</span></div>
+        <div class="pipeline-card">
+          <div class="pipeline-title">Upskill Tracks</div>
+          <div class="pipeline-text">PMP Blueprint &amp; BIM Multi-Threading active</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-title">AI Layer Systems</div>
+          <div class="pipeline-text">Claude Core AI &amp; Copilot infrastructure online</div>
+        </div>
+      </div>
+      <div class="sidebar-panel">
+        <div class="panel-header"><span class="panel-title">■ Core Directives</span></div>
+        <div style="padding:4px 0">
+          <div class="directive-item">Deep Work: Two blocks must execute before low-value inputs interrupt output.</div>
+          <div class="directive-item">Biometric: Physical framework requires strict daily consistency.</div>
+          <div class="directive-item">Dopamine Control: Block all unquantifiable micro-stimuli instantly.</div>
+          <div class="directive-item">Review Protocol: No day ends without structured retrospective.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle">ADD ITEM</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input class="modal-input" id="modalInput" type="text" placeholder="Enter name..." maxlength="80"
+        onkeydown="if(event.key==='Enter')submitModal()">
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitModal()">+ Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────
+const DB_KEY = 'OMNI_LIFETIME_DB_V3';
+['OMNI_LIFETIME_DB','OMNI_LIFETIME_DB_V2'].forEach(k=>localStorage.removeItem(k));
+
+const DEFAULT_HABITS = [
+  {id:'boot',label:'Boot Seq (05:30)'},
+  {id:'exercise',label:'Physical Exercise'},
+  {id:'work',label:'Deep Work Blocks'},
+  {id:'dopamine',label:'Dopamine Control'},
+  {id:'review',label:'Evening Review'},
+  {id:'salah',label:'Daily Five Salah'},
+  {id:'upskill',label:'Upskill'},
+  {id:'books',label:'Books Reading'},
+  {id:'pmp',label:'PMP'},
+  {id:'bim',label:'BIM'},
+  {id:'copilot',label:'Copilot'},
+  {id:'ai',label:'Claude & Other-AI'},
+  {id:'youtube',label:'YouTube Videos'},
+  {id:'bitcoin',label:'Bitcoin'},
+  {id:'language',label:'New Language'},
+];
+
+const DEFAULT_TASKS = [
+  'Zpayments','M-axis','Belur Prep','CUDA-Municipality Licence',
+  'Discipline Timetable','Document Update','Taritere DPR','Plan of Rameez',
+  'Salman Fencing & Stau','Car Insurance & Repair','Upskill','Books Reading',
+  'PMP','BIM','Copilot','Claude & Other-AI','Belur Work','Mylimane Work',
+  'Factory Sales','YouTube Videos','Plans & Pinterest & Google',
+  'Bitcoin','Claude AI','New Language','Drymauric Fragment'
+];
+
+let db = {days:{}, habitDefs:[], taskDefs:[]};
+let selectedDate = todayStr();
+let modalType = null;
+let deferredInstallPrompt = null;
+
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function pad(n){return String(n).padStart(2,'0')}
+
+function loadDB(){
+  try{
+    const raw=localStorage.getItem(DB_KEY);
+    if(raw){
+      db=JSON.parse(raw);
+      if(!db.days) db.days={};
+      if(!Array.isArray(db.habitDefs)||db.habitDefs.length===0) db.habitDefs=[...DEFAULT_HABITS];
+      if(!Array.isArray(db.taskDefs)||db.taskDefs.length===0) db.taskDefs=[...DEFAULT_TASKS];
+    } else {
+      db={days:{},habitDefs:[...DEFAULT_HABITS],taskDefs:[...DEFAULT_TASKS]};
+    }
+  } catch(e){
+    db={days:{},habitDefs:[...DEFAULT_HABITS],taskDefs:[...DEFAULT_TASKS]};
+  }
+  ensureDay(todayStr());
+}
+
+function saveDB(){ try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){} }
+
+function ensureDay(date){
+  if(!db.days[date]){
+    db.days[date]={
+      habits:Object.fromEntries(db.habitDefs.map(h=>[h.id,false])),
+      tasks:db.taskDefs.map((t,i)=>({id:'t'+Date.now()+i,text:typeof t==='string'?t:t.text,done:false}))
+    };
+    saveDB();
+  } else {
+    const day=db.days[date];
+    db.habitDefs.forEach(h=>{ if(day.habits[h.id]===undefined) day.habits[h.id]=false; });
+    const existTexts=new Set(day.tasks.map(t=>t.text));
+    db.taskDefs.forEach((t,i)=>{
+      const text=typeof t==='string'?t:t.text;
+      if(!existTexts.has(text)) day.tasks.push({id:'t'+Date.now()+i,text,done:false});
+    });
+  }
+}
+
+function getDay(date){ ensureDay(date); return db.days[date]; }
+
+function dailyScore(date){
+  const day=db.days[date];
+  if(!day) return 0;
+  const hT=db.habitDefs.length, tT=db.taskDefs.length;
+  if(hT+tT===0) return 0;
+  const hD=db.habitDefs.filter(h=>day.habits[h.id]).length;
+  const tD=day.tasks.filter(t=>t.done).length;
+  return Math.round((hD+tD)/(hT+tT)*100);
+}
+
+function lifetimeAvg(){
+  const dates=Object.keys(db.days);
+  if(!dates.length) return 0;
+  return Math.round(dates.reduce((s,d)=>s+dailyScore(d),0)/dates.length);
+}
+
+function currentStreak(){
+  const dates=Object.keys(db.days).sort().reverse();
+  let streak=0;
+  for(const d of dates){ if(dailyScore(d)>=70) streak++; else break; }
+  return streak;
+}
+
+function barColor(s){ return s>=80?'#10b981':s>=50?'#eab308':'#ef4444'; }
+
+// ── RENDER ────────────────────────────────────
+function render(){
+  const today=todayStr();
+  ensureDay(selectedDate);
+  const score=dailyScore(selectedDate);
+  const day=db.days[selectedDate];
+
+  // Header
+  document.getElementById('dateDisplay').textContent=fmtDate(selectedDate);
+  document.getElementById('todayLabel').textContent=selectedDate===today?'▶ TODAY':'';
+
+  // Nav
+  const all=getAllDates();
+  const idx=all.indexOf(selectedDate);
+  document.getElementById('prevBtn').disabled=idx<=0;
+  document.getElementById('nextBtn').disabled=idx>=all.length-1;
+
+  // KPIs
+  document.getElementById('kpiAvg').textContent=lifetimeAvg()+'%';
+  document.getElementById('kpiStreak').textContent=currentStreak();
+  document.getElementById('kpiLogs').textContent=Object.keys(db.days).length;
+  document.getElementById('kpiScore').textContent=score+'%';
+
+  // Score ring
+  document.getElementById('scoreNum').textContent=score+'%';
+  const ring=document.getElementById('scoreRing');
+  ring.style.borderColor=barColor(score);
+  ring.style.color=barColor(score);
+
+  renderChart();
+  renderHabits(day);
+  renderTasks(day);
+}
+
+function fmtDate(s){
+  const [y,m,d]=s.split('-');
+  const mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  return `${d} ${mo[+m-1]} ${y}`;
+}
+function fmtShort(s){ const [,m,d]=s.split('-'); return `${m}/${d}`; }
+
+function getAllDates(){
+  const set=new Set(Object.keys(db.days));
+  set.add(todayStr());
+  return Array.from(set).sort();
+}
+
+function renderChart(){
+  const all=getAllDates();
+  const w=all.slice(-10);
+  const el=document.getElementById('chartInner');
+  el.innerHTML='';
+  if(w.length) document.getElementById('chartRange').textContent=fmtShort(w[0])+' → '+fmtShort(w[w.length-1]);
+  w.forEach(date=>{
+    const score=db.days[date]?dailyScore(date):0;
+    const pct=Math.max(score,3);
+    const wrap=document.createElement('div');
+    wrap.className='chart-bar-wrap';
+    wrap.title=fmtDate(date)+': '+score+'%';
+    wrap.onclick=()=>{ selectedDate=date; ensureDay(date); render(); };
+    const val=document.createElement('div');
+    val.className='chart-bar-val';
+    val.textContent=score+'%';
+    const bar=document.createElement('div');
+    bar.className='chart-bar'+(date===selectedDate?' selected':'');
+    bar.style.height=pct+'%';
+    bar.style.background=barColor(score);
+    const lbl=document.createElement('div');
+    lbl.className='chart-bar-label';
+    lbl.textContent=fmtShort(date);
+    wrap.appendChild(val);
+    wrap.appendChild(bar);
+    wrap.appendChild(lbl);
+    el.appendChild(wrap);
+  });
+}
+
+function renderHabits(day){
+  const list=document.getElementById('habitList');
+  list.innerHTML='';
+  const done=db.habitDefs.filter(h=>day.habits[h.id]).length;
+  const total=db.habitDefs.length;
+  document.getElementById('habitBadge').textContent=done+'/'+total;
+  document.getElementById('habitProgress').style.width=total?Math.round(done/total*100)+'%':'0%';
+  db.habitDefs.forEach(h=>{
+    const isDone=!!day.habits[h.id];
+    const row=document.createElement('div');
+    row.className='habit-row'+(isDone?' done':'');
+    row.onclick=()=>toggleHabit(h.id);
+    const chk=document.createElement('div');
+    chk.className='habit-check'+(isDone?' done':'');
+    const txt=document.createElement('span');
+    txt.className='habit-text';
+    txt.textContent=h.label;
+    const del=document.createElement('button');
+    del.className='del-row-btn';
+    del.textContent='✕';
+    del.title='Remove';
+    del.onclick=e=>{ e.stopPropagation(); removeHabit(h.id,h.label); };
+    row.appendChild(chk);
+    row.appendChild(txt);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+function renderTasks(day){
+  const list=document.getElementById('taskList');
+  list.innerHTML='';
+  const tasks=day.tasks;
+  const done=tasks.filter(t=>t.done).length;
+  const total=tasks.length;
+  document.getElementById('taskBadge').textContent=done+'/'+total;
+  document.getElementById('taskProgress').style.width=total?Math.round(done/total*100)+'%':'0%';
+  tasks.forEach((task,i)=>{
+    const row=document.createElement('div');
+    row.className='task-row'+(task.done?' done':'');
+    row.onclick=()=>toggleTask(task.id);
+    const num=document.createElement('span');
+    num.className='task-num';
+    num.textContent=pad(i+1);
+    const chk=document.createElement('div');
+    chk.className='task-check'+(task.done?' done':'');
+    const txt=document.createElement('span');
+    txt.className='task-text';
+    txt.textContent=task.text;
+    const del=document.createElement('button');
+    del.className='del-row-btn';
+    del.textContent='✕';
+    del.title='Remove';
+    del.onclick=e=>{ e.stopPropagation(); removeTask(task.id,task.text); };
+    row.appendChild(num);
+    row.appendChild(chk);
+    row.appendChild(txt);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+// ── ACTIONS ───────────────────────────────────
+function toggleHabit(id){ const day=getDay(selectedDate); day.habits[id]=!day.habits[id]; saveDB(); render(); }
+function toggleTask(id){ const day=getDay(selectedDate); const t=day.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; saveDB(); render(); } }
+function navigate(dir){ const all=getAllDates(); const idx=all.indexOf(selectedDate)+dir; if(idx>=0&&idx<all.length){ selectedDate=all[idx]; ensureDay(selectedDate); render(); } }
+
+function removeHabit(id,label){
+  if(!confirm('Remove habit: '+label+'?')) return;
+  db.habitDefs=db.habitDefs.filter(h=>h.id!==id);
+  Object.keys(db.days).forEach(date=>{ delete db.days[date].habits[id]; });
+  saveDB(); render(); showToast('Removed');
+}
+
+function removeTask(id,text){
+  if(!confirm('Remove task: '+text+'?')) return;
+  db.taskDefs=db.taskDefs.filter(t=>(typeof t==='string'?t:t.text)!==text);
+  Object.keys(db.days).forEach(date=>{ db.days[date].tasks=db.days[date].tasks.filter(t=>t.text!==text); });
+  saveDB(); render(); showToast('Removed');
+}
+
+// ── MODAL ─────────────────────────────────────
+function openModal(type){
+  modalType=type;
+  document.getElementById('modalTitle').textContent=type==='habit'?'ADD HABIT VECTOR':'ADD TASK';
+  document.getElementById('modalInput').value='';
+  document.getElementById('modalInput').style.borderColor='';
+  document.getElementById('modalOverlay').style.display='flex';
+  setTimeout(()=>document.getElementById('modalInput').focus(),80);
+}
+function closeModal(){ document.getElementById('modalOverlay').style.display='none'; modalType=null; }
+function submitModal(){
+  const val=document.getElementById('modalInput').value.trim();
+  if(!val){ document.getElementById('modalInput').style.borderColor='var(--red)'; return; }
+  if(modalType==='habit'){
+    const id='h'+Date.now();
+    db.habitDefs.push({id,label:val});
+    Object.keys(db.days).forEach(date=>{ db.days[date].habits[id]=false; });
+    showToast('Habit added');
+  } else {
+    db.taskDefs.push(val);
+    Object.keys(db.days).forEach(date=>{
+      db.days[date].tasks.push({id:'t'+Date.now(),text:val,done:false});
+    });
+    showToast('Task added');
+  }
+  saveDB(); closeModal(); render();
+}
+
+// ── TOAST ─────────────────────────────────────
+let _tt=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  if(_tt) clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ── PWA INSTALL ───────────────────────────────
+// Catch the browser's native install prompt (works when served over HTTPS)
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  // Show the native install button
+  document.getElementById('installNativeBtn').classList.add('visible');
+  showInstallBanner();
+});
+
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('visible');
+  showToast('App installed!');
+});
+
+function triggerInstall(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(()=>{ deferredInstallPrompt=null; });
+  }
+}
+
+function toggleInstallGuide(){
+  const banner=document.getElementById('installBanner');
+  if(banner.classList.contains('visible')){
+    banner.classList.remove('visible');
+  } else {
+    showInstallBanner();
+  }
+}
+
+function showInstallBanner(){
+  const banner=document.getElementById('installBanner');
+  const steps=document.getElementById('installSteps');
+  const ua=navigator.userAgent;
+  const isAndroid=/Android/i.test(ua);
+  const isIOS=/iPhone|iPad|iPod/i.test(ua);
+  const isChrome=/Chrome/i.test(ua)&&!/Edg/i.test(ua);
+  const isSamsung=/SamsungBrowser/i.test(ua);
+  const isFirefox=/Firefox/i.test(ua);
+
+  let html='';
+
+  if(deferredInstallPrompt){
+    html='Tap <b>"Install App Now"</b> below — Chrome will add this to your home screen automatically.';
+  } else if(isAndroid && isChrome){
+    html=`
+      Chrome requires the file to be on a website (not a local file).<br><br>
+      <b>Easiest fix — use Google Drive:</b><br>
+      1. Upload this .html file to <b>Google Drive</b><br>
+      2. Open it in Drive, tap the 3-dot menu → <b>Open in new tab</b><br>
+      3. In Chrome: tap ⋮ menu → <b>"Add to Home screen"</b><br><br>
+      <b>Or use GitHub Pages (permanent):</b><br>
+      1. Go to <b>github.com</b> → New repository → public<br>
+      2. Upload this file, rename to <b>index.html</b><br>
+      3. Settings → Pages → Deploy from main branch<br>
+      4. Open your <b>username.github.io/repo</b> URL in Chrome<br>
+      5. Tap ⋮ → <b>"Add to Home screen"</b>
+    `;
+  } else if(isAndroid && isSamsung){
+    html='Tap the <b>⋮ menu</b> in Samsung Internet → <b>"Add page to"</b> → <b>"Home screen"</b>.';
+  } else if(isAndroid && isFirefox){
+    html='Tap the <b>⋮ menu</b> in Firefox → <b>"Install"</b> or <b>"Add to Home screen"</b>.';
+  } else if(isIOS){
+    html='In Safari: tap the <b>Share button ↑</b> → scroll down → <b>"Add to Home Screen"</b>.<br><br><i>Note: iOS requires Safari for home screen install.</i>';
+  } else {
+    html='<b>On Android Chrome:</b><br>This file must be hosted online. Upload to GitHub Pages or any web host, then visit the URL and tap ⋮ → "Add to Home screen".<br><br><b>On Desktop Chrome:</b><br>Click the install icon (⊕) in the address bar.';
+  }
+
+  steps.innerHTML=html;
+  banner.classList.add('visible');
+  banner.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── BOOT ──────────────────────────────────────
+loadDB();
+render();
+
+// Refresh check every minute (new day)
+setInterval(()=>{
+  const t=todayStr();
+  if(!db.days[t]){ ensureDay(t); saveDB(); }
+},60000);
+
+// Inline PWA manifest via blob
+(function(){
+  const m={
+    name:"Lifetime OMNI-SYSTEM",
+    short_name:"OMNI",
+    description:"Personal Operating System",
+    start_url:"./",
+    display:"standalone",
+    background_color:"#0a0a0a",
+    theme_color:"#0a0a0a",
+    icons:[{
+      src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230a0a0a'/%3E%3Ctext x='256' y='340' text-anchor='middle' fill='%2310b981' font-size='260' font-family='monospace' font-weight='900'%3E%CE%A9%3C/text%3E%3C/svg%3E",
+      sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"
+    }]
+  };
+  try{
+    const blob=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('link');
+    link.rel='manifest'; link.href=url;
+    document.head.appendChild(link);
+  }catch(e){}
+})();
+
+// Register SW for offline caching (only works on HTTPS)
+if(location.protocol==='https:'&&'serviceWorker' in navigator){
+  const sw=`const C='omni-v3';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.add('/'))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  try{
+    const b=new Blob([sw],{type:'text/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(b));
+  }catch(e){}
+}
+</script>
+</body>
+</html>
